@@ -64,9 +64,9 @@ def extract_fusion_features(payload: Dict[str, Any]) -> Tuple[Dict[str, Any], Li
     flight_iqr = iqr(flights)
     iki_med = median(interkeys)
     long_pauses = sum(1 for x in interkeys if x > 1500.0)
-    long_pause_ratio = round(long_pauses / max(1, len(interkeys)), 4)
-    backspace_ratio = round(backspace_count / total_keys, 4)
-    burst_input_ratio = round((paste_count + bulk_insert_count) / total_keys, 4)
+    long_pause_ratio = round(min(1.0, long_pauses / max(1, len(interkeys))), 4)
+    backspace_ratio = round(min(1.0, backspace_count / total_keys), 4)
+    burst_input_ratio = round(min(1.0, (paste_count + bulk_insert_count) / total_keys), 4)
     typing_cpm = round((total_keys / duration_sec) * 60.0, 2)
 
     # 2. Browser Focus & Page Visibility
@@ -95,8 +95,8 @@ def extract_fusion_features(payload: Dict[str, Any]) -> Tuple[Dict[str, Any], Li
         mean_item_time = float(payload.get("mean_item_time_sec", round(duration_sec / total_attempted, 2)))
         rapid_answers = int(payload.get("rapid_answer_count", 0))
 
-    rapid_ratio = round(rapid_answers / total_attempted, 4)
-    change_ratio = round(answer_changes / total_attempted, 4)
+    rapid_ratio = round(min(1.0, rapid_answers / total_attempted), 4)
+    change_ratio = round(min(1.0, answer_changes / total_attempted), 4)
 
     features = {
         "dwell_median_ms": dwell_med,
